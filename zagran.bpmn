@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ZagranPassport" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1">
+  <bpmn2:collaboration id="Collaboration_0j3uv0r">
+    <bpmn2:participant id="Participant_1642mc8" name="Оформление загран паспорта" processRef="Process_1kna2eb" />
+    <bpmn2:participant id="Participant_03db0f8" name="Оформление загран паспорта" processRef="Process_185o748" />
+    <bpmn2:messageFlow id="Flow_0vmgdic" sourceRef="Event_08udrtj" targetRef="Event_1ap3t6i" />
+    <bpmn2:messageFlow id="Flow_1ihrsjx" sourceRef="Event_1vulmj7" targetRef="Event_1nunq8j" />
+    <bpmn2:messageFlow id="Flow_0l4ato9" sourceRef="Event_0z9x681" targetRef="Event_0w4tz05" />
+  </bpmn2:collaboration>
+  <bpmn2:process id="Process_1kna2eb" isExecutable="false">
+    <bpmn2:laneSet id="LaneSet_1ubxk6b">
+      <bpmn2:lane id="Lane_0149l61" name="Гражданин">
+        <bpmn2:flowNodeRef>StartEvent_1</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Gateway_PassportType</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_Old_Form</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_Bio_Form</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_UploadPhoto</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_PaymentFull</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_Payment</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Gateway_Join</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_0w4tz05</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_IssuePassport</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>EndEvent_Success</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_08udrtj</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_1nunq8j</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_0tbgk8o</bpmn2:flowNodeRef>
+      </bpmn2:lane>
+    </bpmn2:laneSet>
+    <bpmn2:startEvent id="StartEvent_1">
+      <bpmn2:outgoing>SequenceFlow_StartToGateway</bpmn2:outgoing>
+    </bpmn2:startEvent>
+    <bpmn2:exclusiveGateway id="Gateway_PassportType" name="Выбор типа паспорта">
+      <bpmn2:incoming>SequenceFlow_StartToGateway</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_ToOld</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_ToBiometric</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="Task_Old_Form" name="Заполнить анкету (старый образец)">
+      <bpmn2:incoming>Flow_ToOld</bpmn2:incoming>
+      <bpmn2:outgoing>SequenceFlow_OldFormToPayFull</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Task_Bio_Form" name="Заполнить анкету (биометрия)">
+      <bpmn2:incoming>Flow_ToBiometric</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0jooz59</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Task_UploadPhoto" name="Загрузить и проверить фото">
+      <bpmn2:incoming>Flow_0jooz59</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0jvpvv7</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Task_PaymentFull" name="Оплата госпошлины (полная стоимость)">
+      <bpmn2:incoming>SequenceFlow_OldFormToPayFull</bpmn2:incoming>
+      <bpmn2:outgoing>SequenceFlow_PayFullToJoin</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Task_Payment" name="Оплата госпошлины (скидка 30%)">
+      <bpmn2:incoming>Flow_0jvpvv7</bpmn2:incoming>
+      <bpmn2:outgoing>SequenceFlow_PayToJoin</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:parallelGateway id="Gateway_Join">
+      <bpmn2:incoming>SequenceFlow_PayFullToJoin</bpmn2:incoming>
+      <bpmn2:incoming>SequenceFlow_PayToJoin</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_03t00p8</bpmn2:outgoing>
+    </bpmn2:parallelGateway>
+    <bpmn2:sequenceFlow id="SequenceFlow_StartToGateway" sourceRef="StartEvent_1" targetRef="Gateway_PassportType" />
+    <bpmn2:sequenceFlow id="Flow_ToOld" name="Старого образца" sourceRef="Gateway_PassportType" targetRef="Task_Old_Form">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">${passportType == "old"}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_ToBiometric" name="Биометрический" sourceRef="Gateway_PassportType" targetRef="Task_Bio_Form">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">${passportType == "biometric"}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_03t00p8" sourceRef="Gateway_Join" targetRef="Event_08udrtj" />
+    <bpmn2:sequenceFlow id="SequenceFlow_OldFormToPayFull" sourceRef="Task_Old_Form" targetRef="Task_PaymentFull" />
+    <bpmn2:sequenceFlow id="Flow_0jooz59" sourceRef="Task_Bio_Form" targetRef="Task_UploadPhoto" />
+    <bpmn2:sequenceFlow id="Flow_0jvpvv7" sourceRef="Task_UploadPhoto" targetRef="Task_Payment" />
+    <bpmn2:sequenceFlow id="SequenceFlow_PayFullToJoin" sourceRef="Task_PaymentFull" targetRef="Gateway_Join" />
+    <bpmn2:sequenceFlow id="SequenceFlow_PayToJoin" sourceRef="Task_Payment" targetRef="Gateway_Join" />
+    <bpmn2:sequenceFlow id="Flow_1p1pl9c" sourceRef="Event_1nunq8j" targetRef="Event_0tbgk8o" />
+    <bpmn2:intermediateCatchEvent id="Event_0w4tz05" name="Получение уведомления о готовности паспорта">
+      <bpmn2:outgoing>Flow_10fz5z0</bpmn2:outgoing>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_1mouwkv" />
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:sequenceFlow id="Flow_10fz5z0" sourceRef="Event_0w4tz05" targetRef="Task_IssuePassport" />
+    <bpmn2:task id="Task_IssuePassport" name="Получение паспорта под подпись">
+      <bpmn2:incoming>Flow_10fz5z0</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_0xa34zz</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:endEvent id="EndEvent_Success">
+      <bpmn2:incoming>Flow_0xa34zz</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:sequenceFlow id="Flow_0xa34zz" sourceRef="Task_IssuePassport" targetRef="EndEvent_Success" />
+    <bpmn2:intermediateThrowEvent id="Event_08udrtj" name="Отправка заявки на паспорт">
+      <bpmn2:incoming>Flow_03t00p8</bpmn2:incoming>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_087h9c1" />
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:intermediateCatchEvent id="Event_1nunq8j" name="Получение уведомления об отказе">
+      <bpmn2:outgoing>Flow_1p1pl9c</bpmn2:outgoing>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_0ewtpes" />
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:endEvent id="Event_0tbgk8o">
+      <bpmn2:incoming>Flow_1p1pl9c</bpmn2:incoming>
+    </bpmn2:endEvent>
+  </bpmn2:process>
+  <bpmn2:process id="Process_185o748" isExecutable="false">
+    <bpmn2:laneSet id="LaneSet_1ts6vqq">
+      <bpmn2:lane id="Lane_0f6gt24" name="МВД">
+        <bpmn2:flowNodeRef>Gateway_CheckResult</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_CheckBases</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Task_OriginalDocs</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_1ap3t6i</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Activity_0pq8sh3</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_0z9x681</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>Event_1vulmj7</bpmn2:flowNodeRef>
+      </bpmn2:lane>
+    </bpmn2:laneSet>
+    <bpmn2:exclusiveGateway id="Gateway_CheckResult" name="Результат проверки">
+      <bpmn2:incoming>SequenceFlow_CheckToGateway</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_CheckOk</bpmn2:outgoing>
+      <bpmn2:outgoing>Flow_155ds5l</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="Task_CheckBases" name="Проверка по базам МВД/ФСБ/ФССП">
+      <bpmn2:incoming>SequenceFlow_DocsToFinger</bpmn2:incoming>
+      <bpmn2:outgoing>SequenceFlow_CheckToGateway</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="Task_OriginalDocs" name="Сверка оригиналов документов в МВД">
+      <bpmn2:incoming>Flow_04vo45z</bpmn2:incoming>
+      <bpmn2:outgoing>SequenceFlow_DocsToFinger</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:intermediateCatchEvent id="Event_1ap3t6i" name="Получение заявки на паспорт">
+      <bpmn2:outgoing>Flow_04vo45z</bpmn2:outgoing>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_0mawzsm" />
+    </bpmn2:intermediateCatchEvent>
+    <bpmn2:task id="Activity_0pq8sh3" name="Изготовление паспорта">
+      <bpmn2:incoming>Flow_CheckOk</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_1rfhdsk</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:sequenceFlow id="SequenceFlow_CheckToGateway" sourceRef="Task_CheckBases" targetRef="Gateway_CheckResult" />
+    <bpmn2:sequenceFlow id="Flow_CheckOk" name="Одобрено" sourceRef="Gateway_CheckResult" targetRef="Activity_0pq8sh3">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">${checkResult == "approved"}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="Flow_155ds5l" name="Отказано" sourceRef="Gateway_CheckResult" targetRef="Event_1vulmj7" />
+    <bpmn2:sequenceFlow id="SequenceFlow_DocsToFinger" sourceRef="Task_OriginalDocs" targetRef="Task_CheckBases" />
+    <bpmn2:sequenceFlow id="Flow_04vo45z" sourceRef="Event_1ap3t6i" targetRef="Task_OriginalDocs" />
+    <bpmn2:sequenceFlow id="Flow_1rfhdsk" sourceRef="Activity_0pq8sh3" targetRef="Event_0z9x681" />
+    <bpmn2:intermediateThrowEvent id="Event_0z9x681" name="Уведомление о готовности паспорта">
+      <bpmn2:incoming>Flow_1rfhdsk</bpmn2:incoming>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_0yp14qt" />
+    </bpmn2:intermediateThrowEvent>
+    <bpmn2:endEvent id="Event_1vulmj7" name="Уведомление об отказе">
+      <bpmn2:incoming>Flow_155ds5l</bpmn2:incoming>
+      <bpmn2:messageEventDefinition id="MessageEventDefinition_1e97kkg" />
+    </bpmn2:endEvent>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0j3uv0r">
+      <bpmndi:BPMNShape id="Participant_1642mc8_di" bpmnElement="Participant_1642mc8" isHorizontal="true">
+        <dc:Bounds x="154" y="77" width="2496" height="445" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0149l61_di" bpmnElement="Lane_0149l61" isHorizontal="true">
+        <dc:Bounds x="184" y="77" width="2466" height="445" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="218" y="284" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="221" y="320" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PassportType_di" bpmnElement="Gateway_PassportType" isMarkerVisible="true">
+        <dc:Bounds x="318" y="277" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="378" y="289" width="61" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ifd1j3_di" bpmnElement="Task_Old_Form">
+        <dc:Bounds x="293" y="392" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0k2l6nl_di" bpmnElement="Task_Bio_Form">
+        <dc:Bounds x="293" y="137" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0k1mxjk_di" bpmnElement="Task_UploadPhoto">
+        <dc:Bounds x="520" y="137" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_18oye4a_di" bpmnElement="Task_PaymentFull">
+        <dc:Bounds x="520" y="387" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1s9hrke_di" bpmnElement="Task_Payment">
+        <dc:Bounds x="750" y="137" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join">
+        <dc:Bounds x="995" y="267" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="916" y="738" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0w4tz05_di" bpmnElement="Event_0w4tz05">
+        <dc:Bounds x="2242" y="274" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2221" y="213" width="77" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0f2beam_di" bpmnElement="Task_IssuePassport">
+        <dc:Bounds x="2365" y="252" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Success_di" bpmnElement="EndEvent_Success">
+        <dc:Bounds x="2582" y="274" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2689" y="310" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_08udrtj_di" bpmnElement="Event_08udrtj">
+        <dc:Bounds x="1126" y="274" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1101" y="244" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1nunq8j_di" bpmnElement="Event_1nunq8j">
+        <dc:Bounds x="1972" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1948" y="420" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0tbgk8o_di" bpmnElement="Event_0tbgk8o">
+        <dc:Bounds x="2082" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_StartToGateway_di" bpmnElement="SequenceFlow_StartToGateway">
+        <di:waypoint x="254" y="302" />
+        <di:waypoint x="318" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToOld_di" bpmnElement="Flow_ToOld">
+        <di:waypoint x="343" y="327" />
+        <di:waypoint x="343" y="392" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="350" y="342" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToBiometric_di" bpmnElement="Flow_ToBiometric">
+        <di:waypoint x="343" y="277" />
+        <di:waypoint x="343" y="217" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="351" y="236" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03t00p8_di" bpmnElement="Flow_03t00p8">
+        <di:waypoint x="1045" y="292" />
+        <di:waypoint x="1126" y="292" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_OldFormToPayFull_di" bpmnElement="SequenceFlow_OldFormToPayFull">
+        <di:waypoint x="393" y="427" />
+        <di:waypoint x="520" y="427" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jooz59_di" bpmnElement="Flow_0jooz59">
+        <di:waypoint x="393" y="172" />
+        <di:waypoint x="520" y="172" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jvpvv7_di" bpmnElement="Flow_0jvpvv7">
+        <di:waypoint x="620" y="172" />
+        <di:waypoint x="750" y="172" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PayFullToJoin_di" bpmnElement="SequenceFlow_PayFullToJoin">
+        <di:waypoint x="620" y="422" />
+        <di:waypoint x="1020" y="422" />
+        <di:waypoint x="1020" y="317" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PayToJoin_di" bpmnElement="SequenceFlow_PayToJoin">
+        <di:waypoint x="850" y="172" />
+        <di:waypoint x="1018" y="172" />
+        <di:waypoint x="1018" y="269" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1p1pl9c_di" bpmnElement="Flow_1p1pl9c">
+        <di:waypoint x="2008" y="480" />
+        <di:waypoint x="2082" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10fz5z0_di" bpmnElement="Flow_10fz5z0">
+        <di:waypoint x="2278" y="292" />
+        <di:waypoint x="2365" y="292" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xa34zz_di" bpmnElement="Flow_0xa34zz">
+        <di:waypoint x="2465" y="292" />
+        <di:waypoint x="2582" y="292" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_03db0f8_di" bpmnElement="Participant_03db0f8" isHorizontal="true">
+        <dc:Bounds x="687" y="530" width="1963" height="580" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0f6gt24_di" bpmnElement="Lane_0f6gt24" isHorizontal="true">
+        <dc:Bounds x="717" y="530" width="1933" height="580" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CheckResult_di" bpmnElement="Gateway_CheckResult" isMarkerVisible="true">
+        <dc:Bounds x="1745" y="585" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1744" y="548" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_188f1o5_di" bpmnElement="Task_CheckBases">
+        <dc:Bounds x="1512" y="575" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ws22w1_di" bpmnElement="Task_OriginalDocs">
+        <dc:Bounds x="1262" y="575" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1ap3t6i_di" bpmnElement="Event_1ap3t6i">
+        <dc:Bounds x="1126" y="592" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1116" y="635" width="56" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0pq8sh3_di" bpmnElement="Activity_0pq8sh3">
+        <dc:Bounds x="2080" y="690" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0z9x681_di" bpmnElement="Event_0z9x681">
+        <dc:Bounds x="2242" y="712" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2221" y="755" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1vulmj7_di" bpmnElement="Event_1vulmj7">
+        <dc:Bounds x="1972" y="592" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1948" y="635" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_CheckToGateway_di" bpmnElement="SequenceFlow_CheckToGateway">
+        <di:waypoint x="1612" y="610" />
+        <di:waypoint x="1745" y="610" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckOk_di" bpmnElement="Flow_CheckOk">
+        <di:waypoint x="1770" y="635" />
+        <di:waypoint x="1770" y="730" />
+        <di:waypoint x="2080" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1884" y="713" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_155ds5l_di" bpmnElement="Flow_155ds5l">
+        <di:waypoint x="1795" y="610" />
+        <di:waypoint x="1972" y="610" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1860" y="592" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_DocsToFinger_di" bpmnElement="SequenceFlow_DocsToFinger">
+        <di:waypoint x="1362" y="610" />
+        <di:waypoint x="1512" y="610" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04vo45z_di" bpmnElement="Flow_04vo45z">
+        <di:waypoint x="1162" y="610" />
+        <di:waypoint x="1262" y="610" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1rfhdsk_di" bpmnElement="Flow_1rfhdsk">
+        <di:waypoint x="2180" y="730" />
+        <di:waypoint x="2242" y="730" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vmgdic_di" bpmnElement="Flow_0vmgdic">
+        <di:waypoint x="1144" y="310" />
+        <di:waypoint x="1144" y="592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ihrsjx_di" bpmnElement="Flow_1ihrsjx">
+        <di:waypoint x="1990" y="592" />
+        <di:waypoint x="1990" y="498" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0l4ato9_di" bpmnElement="Flow_0l4ato9">
+        <di:waypoint x="2260" y="712" />
+        <di:waypoint x="2260" y="310" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>
